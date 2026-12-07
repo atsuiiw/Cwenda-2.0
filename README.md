@@ -22,6 +22,14 @@ your MyCourseVille assignments in as events.
   Change your password any time from the account menu (bottom of the sidebar) → **Change password**.
 - **Light and dark mode.**
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Home page](doc/home_page.png) **Home** | ![Home page in dark mode](doc/home_page_dark.png) **Home (dark mode)** |
+| ![Calendar page](doc/calendar_page.png) **Calendar** | ![Events page](doc/event_page.png) **Events** |
+| ![Adding an event](doc/event_add.png) **Add event** | ![Tag manager](doc/tag_manager.png) **Tag manager** |
+
 ## Project layout
 
 | Folder | What it is |
