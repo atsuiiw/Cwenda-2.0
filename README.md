@@ -30,11 +30,11 @@ assignment import.
 | ![Calendar page](doc/calendar_page.png) **Calendar** | ![Events page](doc/event_page.png) **Events** |
 | ![Adding an event](doc/event_add.png) **Add event** | ![Tag manager](doc/tag_manager.png) **Tag manager** |
 
-![homePage.gif](doc/homePage.gif) **homePage.gif**
+![homePage.gif](doc/homePage.gif)
 
-![calendarView.gif](doc/calendarView.gif) **calendarView.gif**
+![calendarView.gif](doc/calendarView.gif)
 
-![eventpage.gif](doc/eventpage.gif) **eventpage.gif**
+![eventpage.gif](doc/eventpage.gif)
 
 ## Project layout
 
