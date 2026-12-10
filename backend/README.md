@@ -37,7 +37,7 @@ Check it at http://localhost:8000/. Keep `PORT=8000`: the frontend dev server fo
 
 ## API
 
-Everything under `/api/event` and `/api/tag` needs a logged-in session (else `401`).
+Everything under `/api/event` and `/api/tag` needs a logged-in session (otherwise `401`).
 
 | Method | Path | Notes |
 |--------|------|-------|
@@ -65,17 +65,17 @@ Dates are ISO strings, e.g. `2026-11-08T10:00:00Z`.
 
 ## Database
 
-`db/schema.sql` is the source of truth for the tables. When you change a table,
-update that file in the same commit.
+`db/schema.sql` defines every table. When you change a table, update that file in the same
+commit.
 
-Database created before login existed? Run the `app_user` and `session` `CREATE TABLE`
-statements from `db/schema.sql` once.
+If your database was created before login was added, run the `app_user` and `session`
+`CREATE TABLE` statements from `db/schema.sql` once.
 
 ## Login
 
 The first time the web app opens it asks you to create a username and password; after that it
-shows a login screen. Forgot the password? Remove the account and the setup screen comes back
-(events and tags are kept):
+shows a login screen. If you forget the password, delete the account and the setup screen comes
+back (events and tags are kept):
 
 ```bash
 psql -d cwenda -c "DELETE FROM app_user;"

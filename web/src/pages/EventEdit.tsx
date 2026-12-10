@@ -96,8 +96,30 @@ export function EventEdit() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // Cancel throws away unsaved edits: nothing was sent, so just leave.
-  const handleCancel = () => navigate("/event");
+  // edited = the form differs from the event as loaded (sorted so tag order doesn't count)
+  const sameTags = (a: number[], b: number[]) =>
+    [...a].sort().join() === [...b].sort().join();
+  const isDirty =
+    !!event &&
+    (title !== (event.name ?? "") ||
+      description !== (event.description ?? "") ||
+      startTime !== toLocalInput(event.start_time) ||
+      endTime !== toLocalInput(event.end_time) ||
+      !sameTags(tagIds, event.tag_ids ?? []));
+
+  // Cancel throws away unsaved edits, so ask first if there are any.
+  const handleCancel = () => {
+    if (isDirty && !confirm("Discard your changes?")) return;
+    navigate("/event");
+  };
+  // no deps on purpose: re-subscribes every render so handleCancel sees the current isDirty
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") handleCancel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -110,6 +132,8 @@ export function EventEdit() {
       setDeleting(false);
     }
   };
+
+  // Handling Saving
 
   const handleSave = async () => {
     if (!event) return;
@@ -132,6 +156,19 @@ export function EventEdit() {
       setSaving(false);
     }
   };
+  // Enter saves from any field, except where Enter already does something
+  // no deps on purpose: re-subscribes every render so handleSave sees the current form values
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Enter" || e.isComposing || saving) return;
+      const tag = (e.target as HTMLElement).tagName;
+      if (["TEXTAREA", "BUTTON", "SELECT", "A"].includes(tag)) return; // newline, button click, open link
+      e.preventDefault();
+      handleSave();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const tagName = (tagId: number) =>
     tags.find((t) => t.id === tagId)?.name ?? `#${tagId}`;
@@ -144,6 +181,7 @@ export function EventEdit() {
   // Space turns the typed text into a tag on this event; Escape gives up.
   const handleNewTagKey = async (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
+      e.stopPropagation(); // close the tag box only, don't leave the page
       setNewTag("");
       setShowNewTag(false);
       return;
@@ -181,7 +219,7 @@ export function EventEdit() {
     <div className="flex flex-col gap-4 m-2 bg-middleground-color-light dark:bg-middleground-color-dark w-full rounded-md px-20 py-12 overflow-y-auto dark:text-white">
       <button
         className="self-start hover:cursor-pointer opacity-70 hover:opacity-100"
-        onClick={() => navigate("/event")}
+        onClick={handleCancel}
       >
         ← Back to events
       </button>

@@ -1,7 +1,7 @@
 # cwenda
 
-A personal calendar web app. Keep events with tags, see your day and week at a glance, and pull
-your MyCourseVille assignments in as events.
+A personal calendar web app with tagged events, month/week/day views, and MyCourseVille
+assignment import.
 
 ## Features
 
@@ -30,6 +30,12 @@ your MyCourseVille assignments in as events.
 | ![Calendar page](doc/calendar_page.png) **Calendar** | ![Events page](doc/event_page.png) **Events** |
 | ![Adding an event](doc/event_add.png) **Add event** | ![Tag manager](doc/tag_manager.png) **Tag manager** |
 
+![homePage.gif](doc/homePage.gif)
+
+![calendarView.gif](doc/calendarView.gif)
+
+![eventpage.gif](doc/eventpage.gif)
+
 ## Project layout
 
 | Folder | What it is |
@@ -37,10 +43,12 @@ your MyCourseVille assignments in as events.
 | [`backend/`](backend/) | Express + PostgreSQL API. Setup details, API reference and database notes in [`backend/README.md`](backend/README.md). |
 | [`web/`](web/) | React + Vite + Tailwind frontend. |
 
-## Run with Docker (recommended)
+## Installation
 
-The easiest way to run cwenda on any computer (macOS, Windows or Linux). Docker brings the
-database, Node, Python and mcv-cli, so you don't install any of them yourself.
+### Run with Docker (recommended)
+
+Works on macOS, Windows and Linux. The image includes the database, Node, Python and mcv-cli,
+so you don't need to install them.
 
 **You need:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running) and git.
 
@@ -64,7 +72,7 @@ What's in `.env`:
 
 The app is only reachable from your own computer, not from other devices on your network.
 
-### Everyday commands
+#### Everyday commands
 
 | Task | Command |
 |------|---------|
@@ -83,13 +91,12 @@ removes it.
 > If an update changes `backend/db/schema.sql`, its release notes will list the SQL to run, e.g.
 > `docker compose exec db psql -U cwenda -d cwenda -c "ALTER TABLE …"`.
 
-### Start automatically (no Docker Desktop window needed)
+#### Start automatically (no Docker Desktop window needed)
 
-The Docker Desktop window isn't what runs the app. The engine behind it is. You can close the
-window and cwenda keeps running, as long as Docker's whale icon is in the menu bar (macOS) or
-system tray (Windows).
+Closing the Docker Desktop window doesn't stop cwenda. It keeps running as long as Docker's whale
+icon is in the menu bar (macOS) or system tray (Windows).
 
-To have cwenda come up by itself every time you log in:
+To start cwenda when you log in:
 
 1. Docker Desktop → **Settings → General** → turn on **Start Docker Desktop when you sign in to
    your computer**.
@@ -97,49 +104,14 @@ To have cwenda come up by itself every time you log in:
    the window doesn't pop up.
 3. Run `docker compose up -d` once (you already did if you followed the steps above).
 
-That's all: `compose.yaml` uses `restart: unless-stopped`, so the containers start whenever the
+`compose.yaml` uses `restart: unless-stopped`, so the containers start whenever the
 Docker engine does. They stay off only if you stopped them yourself (`docker compose stop` or
 `down`) or quit Docker Desktop from the whale icon.
 
-## Run without Docker (for development)
+### Run in the background without Docker (pm2)
 
-**Requirements**
-
-- Node.js 20 or newer (24 recommended: production runs the backend with plain `node`)
-- PostgreSQL (macOS: `brew install postgresql@18 && brew services start postgresql@18`)
-- Optional, for Import From MCV: [uv](https://docs.astral.sh/uv/) and mcv-cli (see below)
-
-If the Docker version is running on port 8000 too, set `APP_PORT=8080` in the root `.env`.
-
-**1. Backend** (first time: database and config)
-
-```bash
-cd backend
-npm install
-createdb cwenda
-psql -d cwenda -f db/schema.sql
-cp .env.example .env   # fill in your Postgres user/password
-npm run dev
-```
-
-Keep `PORT=8000` in `.env`: the frontend dev server forwards `/api` requests there
-(`web/vite.config.ts`).
-
-**2. Frontend** (in a second terminal)
-
-```bash
-cd web
-npm install
-npm run dev
-```
-
-Open the address Vite prints (usually http://localhost:5173). The first visit asks you to create
-your account.
-
-## Run in the background without Docker (pm2)
-
-Runs the production build on your own machine, using your local Postgres (the setup from
-"Run without Docker" above). [pm2](https://pm2.keymetrics.io/) keeps it running in the background,
+Runs the production build on your own machine, using your local Postgres (set it up as in
+[Development](#development) first). [pm2](https://pm2.keymetrics.io/) keeps it running in the background,
 restarts it if it crashes, and can start it when you log in.
 
 ```bash
@@ -175,6 +147,41 @@ Notes:
   exits at startup; `pm2 logs cwenda` shows why.
 - This copy uses your local `cwenda` database. The Docker version has its own separate database,
   so the two don't share events or accounts.
+
+## Development
+
+**Requirements**
+
+- Node.js 20 or newer (24 recommended: production runs the backend with plain `node`)
+- PostgreSQL (macOS: `brew install postgresql@18 && brew services start postgresql@18`)
+- Optional, for Import From MCV: [uv](https://docs.astral.sh/uv/) and mcv-cli (see below)
+
+If the Docker version is running on port 8000 too, set `APP_PORT=8080` in the root `.env`.
+
+**1. Backend** (first time: database and config)
+
+```bash
+cd backend
+npm install
+createdb cwenda
+psql -d cwenda -f db/schema.sql
+cp .env.example .env   # fill in your Postgres user/password
+npm run dev
+```
+
+Keep `PORT=8000` in `.env`: the frontend dev server forwards `/api` requests there
+(`web/vite.config.ts`).
+
+**2. Frontend** (in a second terminal)
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open the address Vite prints (usually http://localhost:5173). The first visit asks you to create
+your account.
 
 ## Import From MCV (optional)
 
